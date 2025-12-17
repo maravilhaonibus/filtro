@@ -4,6 +4,23 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Frota — Troca Preventiva de Filtros</title>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+  apiKey: "AIzaSyBCDFjQ_zRcvLZ8Eg7S0Boqbr9RilsjJzk",
+  authDomain: "filtros-frota.firebaseapp.com",
+  projectId: "filtros-frota",
+  storageBucket: "filtros-frota.firebasestorage.app",
+  messagingSenderId: "5199928876",
+  appId: "1:5199928876:web:d9096817c8b08ae182bb89"
+};
+
+  window.app = initializeApp(firebaseConfig);
+  window.db = getFirestore(app);
+</script>
+
   <style>
     /* --- Estilo geral inspirado em macOS clean UI --- */
     :root{
@@ -439,18 +456,23 @@
       renderVehicles();
     }
 
-    // --- Data persistence ---
-    function loadData(){
-      try{
-        const raw = localStorage.getItem(KEY);
-        if(!raw) return [];
-        return JSON.parse(raw);
-      }catch(e){ console.error('Erro ao carregar dados',e); return []; }
-    }
-    function saveData(){
-      localStorage.setItem(KEY,JSON.stringify(fleet));
-      renderVehicles();
-    }
+  async function loadData(){
+  const ref = doc(db, "frota", "principal");
+  const snap = await getDoc(ref);
+
+  if(snap.exists()){
+    fleet = snap.data().fleet || [];
+  } else {
+    fleet = [];
+  }
+
+  renderVehicles();
+}
+    async function saveData(){
+  const ref = doc(db, "frota", "principal");
+  await setDoc(ref, { fleet });
+}
+
 
     // --- Vehicle CRUD ---
     btnAddVehicle.addEventListener('click',()=>{ openVehicleModal(); });
@@ -798,4 +820,5 @@
   </script>
 </body>
 </html>
+
 
